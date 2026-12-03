@@ -1,0 +1,15 @@
+export const LEAD_SOURCES = ['Website', 'Walk-in', 'Phone', 'WhatsApp', 'Instagram', 'Referral', 'Other'] as const;
+export const LEAD_STATUSES = ['New', 'Contacted', 'Interested', 'Follow-up Required', 'Appointment Scheduled', 'Converted', 'Lost'] as const;
+export const APPT_STATUSES = ['Requested', 'Pending Confirmation', 'Confirmed', 'Checked In', 'In Progress', 'Completed', 'Cancelled', 'Rescheduled', 'No Show'] as const;
+export const APPT_SOURCES = ['Receptionist', 'Existing customer', 'Repeat customer', 'Lead conversion', 'Website'] as const;
+export const NEXT: Record<string, string[]> = { Requested: ['Confirmed', 'Pending Confirmation', 'Checked In', 'No Show'], 'Pending Confirmation': ['Confirmed', 'Checked In', 'No Show'], Confirmed: ['Checked In', 'No Show'], Rescheduled: ['Checked In', 'Confirmed', 'No Show'], 'Checked In': ['In Progress', 'Completed'], 'In Progress': ['Completed'], 'No Show': ['Checked In'] };
+export const EDITABLE = ['Requested', 'Pending Confirmation', 'Confirmed', 'Rescheduled'];
+export const INVOICE_STATUSES = ['Draft', 'Issued', 'Partially Paid', 'Paid', 'Cancelled', 'Refunded'] as const;
+export const METHODS = ['Cash', 'UPI', 'Card', 'Bank Transfer', 'Other'] as const;
+export const TAGS = ['New', 'Regular', 'VIP', 'Bridal', 'Inactive'];
+export const CONSENT = ['Unknown', 'Opted In', 'Opted Out'] as const;
+export const LOYALTY_TYPES = ['Earned', 'Redeemed', 'Reversed', 'Expired', 'Admin Adjustment'] as const;
+export const MESSAGE_STATUSES = ['Prepared', 'WhatsApp Opened', 'Manually Confirmed Sent', 'Failed', 'Unknown'] as const;
+export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+export const STAFF_COLORS = ['#174C3C', '#8A6420', '#35588F', '#8C4356', '#5B6B2F', '#6A4C8C', '#2B7A78', '#9A4A2B'];
+export const CHART = ['#138058', '#C08A2E', '#4F6FC0'];
