@@ -13,18 +13,29 @@ export const qs = (p: Record<string, any> = {}) => {
   return s ? `?${s}` : '';
 };
 
+/**
+ * When the API is on another site, browsers that block third-party cookies never send the session cookie,
+ * so the server also returns the token at sign-in and it is sent as a Bearer header.
+ */
+const TOKEN_KEY = 'mkerp_token';
+export const session = {
+  get: () => { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } },
+  set: (t: string | null) => { try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch { /* storage unavailable: cookie only */ } },
+};
+
 async function send(method: string, url: string, body?: unknown): Promise<Response> {
   const form = body instanceof FormData;
+  const token = session.get();
   let r: Response;
   try {
-    r = await fetch(BASE + url, { method, credentials: 'include', headers: { 'X-Requested-With': 'marrakesh-erp', ...(body && !form ? { 'Content-Type': 'application/json' } : {}) }, body: body ? (form ? body : JSON.stringify(body)) : undefined });
+    r = await fetch(BASE + url, { method, credentials: 'include', headers: { 'X-Requested-With': 'marrakesh-erp', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body && !form ? { 'Content-Type': 'application/json' } : {}) }, body: body ? (form ? body : JSON.stringify(body)) : undefined });
   } catch {
     throw new ApiError(0, method === 'GET' ? 'No connection. Check your internet and try again.' : 'No connection, so the server has not confirmed this. Check your internet and try again.', 'OFFLINE');
   }
   if (!r.ok) {
     const j = await r.json().catch(() => ({}));
     const e = new ApiError(r.status, j.message ?? 'Something went wrong', j.code, j.details ?? {});
-    if (r.status === 401 && !url.startsWith('/auth/login')) window.dispatchEvent(new Event('erp:signed-out'));
+    if (r.status === 401 && !url.startsWith('/auth/login')) { session.set(null); window.dispatchEvent(new Event('erp:signed-out')); }
     if (e.code === 'PASSWORD_CHANGE_REQUIRED') window.dispatchEvent(new Event('erp:refresh-user'));
     throw e;
   }
@@ -45,4 +56,5 @@ export async function download(url: string, name: string, p?: Record<string, any
   Object.assign(document.createElement('a'), { href, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(href), 30_000);
 }
-export const fileUrl = (id?: string | null) => (id ? `${BASE}/files/${id}` : undefined);
+// <img> cannot send the Bearer header, so the token goes in the query (the server accepts it only for files).
+export const fileUrl = (id?: string | null) => { if (!id) return undefined; const t = session.get(); return `${BASE}/files/${id}${t ? `?t=${encodeURIComponent(t)}` : ''}`; };
